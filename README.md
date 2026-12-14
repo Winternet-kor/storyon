@@ -1,19 +1,6 @@
-## Storyon (스토리온) 
-A new social networking platform developed by Winternet, where anyone can publish their own stories on a website!
-Winternet 에서 개발한 누구나 자신이 쓴 소설을 웹사이트에 게시할수 있는 신규 소셜 네트워크!
-
--이 웹사이트는 영어와 한국어만 현재 지원하고 있습니다.
-
--이 웹사이트는 개발단계이며, Supabase 서버를 이용하기 때문에 서버 오류가 있을수 있습니다.
-
--이 웹사이트의 사용약관은 웹사이트 내 에서 확인해주시기 바랍니다.
-
-
----
-
 # Storyon by Winternet
 
-A Korean writing and reading site built with Vite and Supabase. The project is connected to the `Winternet-story` Supabase project. `npm install` then `npm run dev` starts the site.
+A Korean writing and reading site built with Vite and Supabase. `npm ci` then `npm run dev` starts the site.
 
 Storyon is Winternet's social platform for sharing stories. The repository is under active development; the interface in this MVP is Korean-first.
 
@@ -25,9 +12,9 @@ Set Supabase Auth email delivery to send a one-time code: in the email template,
 
 ## Ten-day email reminder
 
-The Edge Function source is `supabase/functions/storyon-reminders/index.ts` and version 1 is deployed. Set these function secrets in Supabase: `STORYON_CRON_SECRET`, `RESEND_API_KEY`, and `STORYON_FROM_EMAIL`. Keep `STORYON_CRON_SECRET` private. Invoke the function once per day with `POST /functions/v1/storyon-reminders` and header `x-storyon-cron-secret: <STORYON_CRON_SECRET>`. The function and daily reminder logic are ready, but mail delivery will return an error until those secrets and a daily scheduler are configured. The 30-day database deletion job already runs hourly.
+The Edge Function source is `supabase/functions/storyon-reminders/index.ts`. Set these function secrets in Supabase: `STORYON_CRON_SECRET`, `RESEND_API_KEY`, and `STORYON_FROM_EMAIL`. Keep both API/cron keys private. Invoke the function once per day with `POST /functions/v1/storyon-reminders` and header `x-storyon-cron-secret: <STORYON_CRON_SECRET>`. The reminder logic is ready, but mail delivery requires those secrets and a daily scheduler. The 30-day database deletion job runs hourly.
 
-The authenticated `delete-account` Edge Function is deployed with JWT verification enabled. It permanently deletes the requesting account; the foreign key removes that user's server stories. The app asks for confirmation, then removes that author's cached copies from the current browser. Downloaded files and copies on other people's devices cannot be recalled.
+The `delete-account` Edge Function allows the GitHub Pages origin and verifies the signed-in user inside the function before deleting the account. The public gateway entry point is needed for browser CORS preflight; the function rejects requests without a valid user session. Deletion removes the author's server stories and cached copies in the current browser. Downloaded files and copies on other people's devices cannot be recalled.
 
 After storing the same `STORYON_CRON_SECRET` in Supabase Vault under that exact name, schedule reminders with:
 
@@ -52,5 +39,15 @@ The site caches stories in browser IndexedDB after a signed-in visitor loads the
 
 Copy `.env.example` to `.env.local` and add the Supabase publishable key. Run `npm install`, `npm run dev`, and `npm run build`. The production bundle is created in `dist/`.
 
-The current layout is a working MVP. Before public launch, replace the privacy draft's service-contact placeholder with Winternet's legal name, responsible person, and contact details; confirm the retention and privacy request procedures. Configure the production sender domain and SMTP provider for authentication and reminders.
+## GitHub Pages deployment
 
+The repository includes a manual-only workflow at `.github/workflows/pages.yml`; pushing source does not publish the site. In repository Settings → Pages, select **GitHub Actions** as the build source, then run **Deploy Storyon** from Actions → Run workflow. The workflow embeds the Supabase project URL and publishable browser key; publishable keys are designed for client use and protected by database RLS. Never put a service-role or secret key in frontend code. The expected address is `https://winternet-kor.github.io/storyon/` after the first successful workflow run.
+
+Before inviting users, finish these launch requirements:
+
+- Configure Supabase Auth to send OTP codes through a production SMTP provider and use `{{ .Token }}` in its email template.
+- Configure the reminder function's `STORYON_CRON_SECRET`, `RESEND_API_KEY`, and `STORYON_FROM_EMAIL`, store the cron secret in Vault, and schedule the daily SQL job above.
+- Replace the privacy draft placeholder with Winternet's actual legal/service contact and complete the privacy and data-request process.
+- Confirm the exact site address and that public Pages hosting is acceptable.
+
+The Windows `C:\Program Files\Storyon` location cannot be created by a website; it requires a separately distributed Windows installer with user approval. The browser app instead uses IndexedDB and offers explicit text downloads.
