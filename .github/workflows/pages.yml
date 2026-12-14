@@ -1,0 +1,49 @@
+name: Deploy Storyon
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+      - name: Install dependencies
+        run: npm ci
+      - name: Build site
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://jnavutjevxkqqrzexskc.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_ibcII6nIw51bUI2TeRNETg_a0-KfQGl
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish site
+        id: deployment
+        uses: actions/deploy-pages@v5
