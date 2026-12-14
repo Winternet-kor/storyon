@@ -1,10 +1,10 @@
 create table if not exists public.stories (
   id uuid primary key default gen_random_uuid(),
   author_id uuid not null references auth.users(id) on delete cascade,
-  author_name text not null default '?듬챸 ?묎?' check (char_length(author_name) <= 20),
+  author_name text not null default '익명 작가' check (char_length(author_name) <= 20),
   title text not null check (char_length(title) between 1 and 25),
   content text not null check (char_length(content) between 1 and 3000),
-  genre text not null default '湲고?' check (genre in ('濡쒕㎤??,'?먰?吏','誘몄뒪?곕━','?쇱긽','湲고?')),
+  genre text not null default '기타' check (genre in ('로맨스','판타지','미스터리','일상','기타')),
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default (now() + interval '30 days'),
   reminder_sent_at timestamptz,
@@ -61,4 +61,3 @@ select cron.schedule('storyon-delete-expired', '17 * * * *', 'select public.dele
 
 grant select, insert, update, delete on public.stories to authenticated;
 grant select on public.stories to anon;
-

@@ -26,8 +26,8 @@ Deno.serve(async (req: Request) => {
     if (!account.user?.email) continue;
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: [account.user.email], subject: `Storyon ?묓뭹??10??????젣?쇱슂: ${story.title}`,
-        text: `?덈뀞?섏꽭?? 寃뚯떆?섏떊 ?묓뭹 ??{story.title}?앹씠 10?????쒕쾭?먯꽌 ??젣???덉젙?낅땲?? 怨꾩냽 蹂닿??섎젮硫?Storyon?먯꽌 ?묓뭹???닿퀬 ?섍린湲곗뿉 ??β숈쓣 ?뚮윭二쇱꽭??\n\n?묓뭹 怨듦컻 醫낅즺: ${new Date(story.expires_at).toLocaleDateString('ko-KR')}\n??Winternet Storyon` })
+      body: JSON.stringify({ from, to: [account.user.email], subject: `Storyon 작품이 10일 후 삭제돼요: ${story.title}`,
+        text: `안녕하세요. 게시하신 작품 “${story.title}”이 10일 후 서버에서 삭제될 예정입니다. 계속 보관하려면 Storyon에서 작품을 열고 ‘기기에 저장’을 눌러주세요.\n\n작품 공개 종료: ${new Date(story.expires_at).toLocaleDateString('ko-KR')}\n— Winternet Storyon` })
     });
     if (!response.ok) continue;
     const { error: markError } = await db.from('stories').update({ reminder_sent_at: new Date().toISOString() }).eq('id', story.id).is('reminder_sent_at', null);
@@ -35,4 +35,3 @@ Deno.serve(async (req: Request) => {
   }
   return Response.json({ checked: due?.length ?? 0, sent });
 });
-

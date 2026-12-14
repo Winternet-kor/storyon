@@ -43,4 +43,3 @@ revoke all on function public.maintain_storyon_storage_usage() from public, anon
 create trigger stories_storage_usage
   after insert or update or delete on public.stories
   for each row execute function public.maintain_storyon_storage_usage();
-

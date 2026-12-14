@@ -1,7 +1,7 @@
 {
   "name": "Storyon by Winternet",
   "short_name": "Storyon",
-  "description": "?댁빞湲곌? 癒몃Т??怨?,
+  "description": "이야기가 머무는 곳",
   "lang": "ko-KR",
   "start_url": "/",
   "scope": "/",
@@ -12,4 +12,3 @@
     { "src": "/storyon-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
-
