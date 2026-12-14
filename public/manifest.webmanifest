@@ -1,0 +1,15 @@
+{
+  "name": "Storyon by Winternet",
+  "short_name": "Storyon",
+  "description": "?댁빞湲곌? 癒몃Т??怨?,
+  "lang": "ko-KR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f7f3",
+  "theme_color": "#f8f7f3",
+  "icons": [
+    { "src": "/storyon-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
+
