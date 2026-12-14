@@ -3,12 +3,12 @@
   "short_name": "Storyon",
   "description": "이야기가 머무는 곳",
   "lang": "ko-KR",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/storyon/",
+  "scope": "/storyon/",
   "display": "standalone",
   "background_color": "#f8f7f3",
   "theme_color": "#f8f7f3",
   "icons": [
-    { "src": "/storyon-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/storyon/storyon-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
