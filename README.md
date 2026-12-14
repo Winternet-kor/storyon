@@ -41,13 +41,13 @@ Copy `.env.example` to `.env.local` and add the Supabase publishable key. Run `n
 
 ## GitHub Pages deployment
 
-The repository includes a manual-only workflow at `.github/workflows/pages.yml`; pushing source does not publish the site. In repository Settings → Pages, select **GitHub Actions** as the build source, then run **Deploy Storyon** from Actions → Run workflow. The workflow embeds the Supabase project URL and publishable browser key; publishable keys are designed for client use and protected by database RLS. Never put a service-role or secret key in frontend code. The expected address is `https://winternet-kor.github.io/storyon/` after the first successful workflow run.
+The public site is available at <https://winternet-kor.github.io/storyon/>. GitHub Pages uses GitHub Actions, and `.github/workflows/pages.yml` deploys automatically whenever code is pushed to `main`; it can also be started manually from Actions. The workflow embeds the Supabase project URL and publishable browser key; publishable keys are designed for client use and protected by database RLS. Never put a service-role or secret key in frontend code.
 
-Before inviting users, finish these launch requirements:
+Before treating the MVP as a full public service, finish these launch requirements:
 
 - Configure Supabase Auth to send OTP codes through a production SMTP provider and use `{{ .Token }}` in its email template.
 - Configure the reminder function's `STORYON_CRON_SECRET`, `RESEND_API_KEY`, and `STORYON_FROM_EMAIL`, store the cron secret in Vault, and schedule the daily SQL job above.
 - Replace the privacy draft placeholder with Winternet's actual legal/service contact and complete the privacy and data-request process.
-- Confirm the exact site address and that public Pages hosting is acceptable.
 
 The Windows `C:\Program Files\Storyon` location cannot be created by a website; it requires a separately distributed Windows installer with user approval. The browser app instead uses IndexedDB and offers explicit text downloads.
+
