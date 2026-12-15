@@ -13,9 +13,9 @@ Storyon is a Korean-first place to publish and read short stories. The site uses
 
 ## Authentication and email
 
-Storyon uses Supabase email one-time codes. In Supabase Auth, enable email sign-in and set the email template to include `{{ .Token }}`. Configure a production SMTP provider before relying on signup or login email delivery; the site code alone cannot deliver email.
+Storyon uses Supabase Anonymous Sign-ins. In Supabase Auth, enable Anonymous Sign-Ins. Visitors start with one click and do not need an email address or password. Anonymous accounts stay in that browser; clearing its site data or switching devices makes the account unrecoverable.
 
-The scheduled `storyon-reminders` Edge Function reads its shared request secret from Supabase Vault. Configure `RESEND_API_KEY` and `STORYON_FROM_EMAIL` as function secrets to send deletion reminders. The SQL migration schedules hourly maintenance and reminder checks; reminder messages are attempted once daily at 02:37 UTC.
+The scheduled `storyon-reminders` Edge Function reads its shared request secret from Supabase Vault. Configure `RESEND_API_KEY` and `STORYON_FROM_EMAIL` as function secrets for reminder delivery. Anonymous accounts do not have an email address, so they cannot receive deletion reminders. The SQL migration schedules hourly expiry cleanup and reminder checks.
 
 The `delete-account` Edge Function verifies the signed-in user's session, queues that user's covers for removal, then deletes the account. It allows the GitHub Pages origin and local Vite development origins.
 
