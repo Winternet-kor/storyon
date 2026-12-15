@@ -1,53 +1,49 @@
 # Storyon by Winternet
 
-A Korean writing and reading site built with Vite and Supabase. `npm ci` then `npm run dev` starts the site.
+Storyon is a Korean-first place to publish and read short stories. The site uses Vite, Supabase Auth, Postgres, Realtime, and Storage.
 
-Storyon is Winternet's social platform for sharing stories. The repository is under active development; the interface in this MVP is Korean-first.
+## Stories and cover images
 
-## Supabase setup
+- A title can contain up to 25 characters; a story can contain up to 3,000.
+- Authors can type a story or import a `.txt` file.
+- Optional covers accept `.jpg` and `.png` images up to 3 MiB. The browser checks the extension, MIME type, and file signature; Supabase Storage enforces the size and MIME limits too.
+- Covers appear on story cards and in the reader. When automatic device saving is enabled, story text and cover images are cached in that browser's IndexedDB.
+- Stories and covers remain on the server for 30 days. A scheduled job deletes expired stories; a private queue lets the maintenance function remove their Storage objects safely. The reminder function checks for works expiring in ten days.
+- A signed-in reader can download a `.txt` copy. Browser storage can be cleared by the user or browser and is not a substitute for a permanent backup.
 
-The database migrations are applied to the connected project and checked in under `supabase/migrations/`. They create the public stories table, row-level access policies, title/body length checks, a serialized 1 GiB budget that includes estimated per-story row overhead, and an hourly deletion job for stories older than 30 days.
+## Authentication and email
 
-Set Supabase Auth email delivery to send a one-time code: in the email template, use `{{ .Token }}` instead of a magic-link URL. Configure a production SMTP provider and enable email sign-in in Auth settings. The frontend expects the Supabase URL and publishable key in `.env.local`.
+Storyon uses Supabase email one-time codes. In Supabase Auth, enable email sign-in and set the email template to include `{{ .Token }}`. Configure a production SMTP provider before relying on signup or login email delivery; the site code alone cannot deliver email.
 
-## Ten-day email reminder
+The scheduled `storyon-reminders` Edge Function reads its shared request secret from Supabase Vault. Configure `RESEND_API_KEY` and `STORYON_FROM_EMAIL` as function secrets to send deletion reminders. The SQL migration schedules hourly maintenance and reminder checks; reminder messages are attempted once daily at 02:37 UTC.
 
-The Edge Function source is `supabase/functions/storyon-reminders/index.ts`. Set these function secrets in Supabase: `STORYON_CRON_SECRET`, `RESEND_API_KEY`, and `STORYON_FROM_EMAIL`. Keep both API/cron keys private. Invoke the function once per day with `POST /functions/v1/storyon-reminders` and header `x-storyon-cron-secret: <STORYON_CRON_SECRET>`. The reminder logic is ready, but mail delivery requires those secrets and a daily scheduler. The 30-day database deletion job runs hourly.
+The `delete-account` Edge Function verifies the signed-in user's session, queues that user's covers for removal, then deletes the account. It allows the GitHub Pages origin and local Vite development origins.
 
-The `delete-account` Edge Function allows the GitHub Pages origin and verifies the signed-in user inside the function before deleting the account. The public gateway entry point is needed for browser CORS preflight; the function rejects requests without a valid user session. Deletion removes the author's server stories and cached copies in the current browser. Downloaded files and copies on other people's devices cannot be recalled.
+## Supabase
 
-After storing the same `STORYON_CRON_SECRET` in Supabase Vault under that exact name, schedule reminders with:
+Apply the SQL files in `supabase/migrations/` in order. They define the stories table and row-level policies, a serialized 1 GiB content budget that includes cover images, the public cover bucket, and scheduled expiry cleanup. The project used for deployment is in the Seoul region.
 
-```sql
-select cron.schedule('storyon-reminders-daily', '0 0 * * *', $$
-  select net.http_post(
-    url := 'https://jnavutjevxkqqrzexskc.supabase.co/functions/v1/storyon-reminders',
-    headers := jsonb_build_object(
-      'Content-Type', 'application/json',
-      'x-storyon-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'STORYON_CRON_SECRET')
-    ),
-    body := '{}'::jsonb
-  );
-$$);
-```
-
-## Device copy limits
-
-The site caches stories in browser IndexedDB after a signed-in visitor loads the shelf and also offers a `.txt` download. Cached stories remain visible after their server copy expires, and the app shell can reopen offline after the first visit. Browsers cannot silently create `C:\Program Files\Storyon` on visitors' computers: websites do not have that filesystem permission. To guarantee that folder, distribute a signed Windows companion app/installer and ask for Windows administrator permission during installation. Browser cache can also be cleared by the user or browser.
+Copy `.env.example` to `.env.local` and set the Supabase project URL and publishable/anonymous browser key. Never put a service-role key or mail API secret in frontend code.
 
 ## Local development
 
-Copy `.env.example` to `.env.local` and add the Supabase publishable key. Run `npm install`, `npm run dev`, and `npm run build`. The production bundle is created in `dist/`.
+```sh
+npm ci
+npm run dev
+npm run build
+```
 
-## GitHub Pages deployment
+The production bundle is written to `dist/`.
 
-The public site is available at <https://winternet-kor.github.io/storyon/>. GitHub Pages uses GitHub Actions, and `.github/workflows/pages.yml` deploys automatically whenever code is pushed to `main`; it can also be started manually from Actions. The workflow embeds the Supabase project URL and publishable browser key; publishable keys are designed for client use and protected by database RLS. Never put a service-role or secret key in frontend code.
+## Deployment
 
-Before treating the MVP as a full public service, finish these launch requirements:
+The public site is <https://winternet-kor.github.io/storyon/>. GitHub Actions builds and publishes GitHub Pages on pushes to `main`. Its workflow embeds the Supabase URL and publishable browser key; RLS protects database access.
 
-- Configure Supabase Auth to send OTP codes through a production SMTP provider and use `{{ .Token }}` in its email template.
-- Configure the reminder function's `STORYON_CRON_SECRET`, `RESEND_API_KEY`, and `STORYON_FROM_EMAIL`, store the cron secret in Vault, and schedule the daily SQL job above.
-- Replace the privacy draft placeholder with Winternet's actual legal/service contact and complete the privacy and data-request process.
+## Device storage note
 
-The Windows `C:\Program Files\Storyon` location cannot be created by a website; it requires a separately distributed Windows installer with user approval. The browser app instead uses IndexedDB and offers explicit text downloads.
+A website cannot silently create `C:\Program Files\Storyon` on visitors' computers. That path requires a separately distributed Windows installer and user approval. The browser app instead uses IndexedDB and provides explicit `.txt` downloads.
+
+## Privacy
+
+The privacy notice in the site describes the MVP's current data handling under Korean privacy law. Winternet should add its official privacy contact and data-request channel before a broader public launch.
 

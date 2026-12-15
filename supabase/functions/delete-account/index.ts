@@ -28,7 +28,17 @@ Deno.serve(async (req: Request) => {
   if (sessionError || !user) return Response.json({ error: 'A valid signed-in account is required.' }, { status: 401, headers: corsHeaders });
 
   const admin = createClient(url, serviceKey);
+  const { data: stories, error: storyError } = await admin.from('stories')
+    .select('cover_path').eq('author_id', user.id).not('cover_path', 'is', null);
+  if (storyError) return Response.json({ error: 'Could not prepare account data cleanup.' }, { status: 500, headers: corsHeaders });
+  const paths = (stories ?? []).map((story) => story.cover_path).filter((path): path is string => Boolean(path));
+  if (paths.length) {
+    const { error: queueError } = await admin.from('storyon_cover_deletion_queue')
+      .upsert(paths.map((path) => ({ path })), { onConflict: 'path', ignoreDuplicates: true });
+    if (queueError) return Response.json({ error: 'Could not queue cover image cleanup.' }, { status: 500, headers: corsHeaders });
+  }
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) return Response.json({ error: error.message }, { status: 500, headers: corsHeaders });
   return Response.json({ deleted: true }, { headers: corsHeaders });
 });
+
