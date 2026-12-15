@@ -7,3 +7,5 @@
 
 .auth-message{color:#9a5147!important;background:#f7ece9;border:1px solid #edd9d4;padding:10px 12px;line-height:1.7!important}.auth-notice,.account-notice{font-size:10px;line-height:1.8;color:#8d8f86;background:#f1eee5;padding:10px 12px;margin:14px 0}.account-notice{margin:0 0 15px}
 
+.local-data-tools{display:flex;justify-content:space-between;align-items:center;gap:18px;border-top:1px solid var(--line);padding:16px 0}.local-data-tools b{font-size:12px;font-weight:600}.local-data-tools p{font-size:10px;line-height:1.7;color:#898b82;margin:5px 0 0;max-width:390px}.button.danger{border:1px solid #e3cbc5;background:#fbefec;color:#965348}.button.danger:hover{background:#f5e4e0}
+

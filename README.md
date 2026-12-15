@@ -10,6 +10,7 @@ Storyon is a Korean-first place to publish and read short stories. The site uses
 - Covers appear on story cards and in the reader. When automatic device saving is enabled, story text and cover images are cached in that browser's IndexedDB.
 - Stories and covers remain on the server for 30 days. A scheduled job deletes expired stories; a private queue lets the maintenance function remove their Storage objects safely. The reminder function checks for works expiring in ten days.
 - A signed-in reader can download a `.txt` copy. Browser storage can be cleared by the user or browser and is not a substitute for a permanent backup.
+- Settings include a local-data action that clears this browser's cached stories and cover blobs, resets reading preferences, and turns automatic caching off. It preserves the signed-in session and server stories, leaves downloaded files alone, and disables automatic caching until the reader turns it back on.
 
 ## Authentication and email
 
